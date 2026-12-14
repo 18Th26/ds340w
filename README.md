@@ -53,7 +53,14 @@ one folder, set with an environment variable:
 export DS340W_DATA=/path/to/ds340w_data      # default if unset: <repo>/local_data
 ```
 
-On Delta the data is at: `DELTA_PATH_TO_BE_FILLED_IN` (set `DS340W_DATA` to this path).
+**Data status at submission.** The processed data are on Delta in Harsh Rathi's folder,
+`/work/hdd/bidp/hrathi1` (allocation bidp). Harsh currently cannot log into Delta, and that folder is readable only
+by his account, so we are requesting access and will provide a group-readable copy and its path as soon as we have
+it. Until then:
+
+- Section 3 reproduces every number in the report from the result files included here, with no data.
+- Section 4 rebuilds the data from the open Sentinel-2, ERA5 and CHIRPS archives for exactly the blocks in
+  `results_v2/ndti_local/plan.json`.
 
 Expected layout inside `DS340W_DATA`:
 
@@ -70,13 +77,13 @@ for exactly the blocks in the report.
 ### 3. Quick check: every number in the report from the shipped result files (no data, no GPU, seconds)
 
 ```bash
-cd pipelines
-python final_analyze.py && python final_extra.py
-cd ../report/scripts && python report_macros.py && python fig_results.py
-cd ../.. && git diff --stat -- results_v2/final/*.tex report/*.tex
+pip install numpy==2.5.3 pandas==3.0.6 scipy==1.18.1 matplotlib==3.11.2   # enough for this check
+bash tools/check_reproduction.sh
 ```
 
-`git diff` should list no changes to the `.tex` macro files: the regenerated numbers match the report exactly.
+The script reruns `final_analyze.py`, `final_extra.py` and `report/scripts/report_macros.py` and compares the
+regenerated number macros with the shipped ones. Expected output ends with
+`All report numbers reproduced exactly.` To redraw the results figure: `cd report/scripts && python fig_results.py`.
 
 ### 4. Full run from the data
 
